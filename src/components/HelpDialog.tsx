@@ -30,6 +30,16 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
           </p>
         </>
       )}
+      <h3>バグ・改善の希望</h3>
+      <p>バグや改善の希望はこちらまでお寄せください。</p>
+      <a
+        className="link"
+        href="https://github.com/shisoAqron/life-counter/issues"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        GitHub Issues を開く
+      </a>
       <div className="actions">
         <button type="button" className="button" autoFocus onClick={onClose}>
           閉じる

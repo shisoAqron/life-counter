@@ -278,6 +278,18 @@ button:focus-visible {
   font-size: 0.875rem;
 }
 
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: #8cc8ff;
+}
+
+.link:focus-visible {
+  outline: 3px solid #ffd43b;
+  outline-offset: 2px;
+}
+
 .actions {
   display: flex;
   justify-content: flex-end;
