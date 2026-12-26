@@ -1,0 +1,412 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #11151c;
+  color: #f4f6fb;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --clock-size: clamp(2.25rem, 12vmin, 3.5rem);
+  --clock-w: calc(var(--clock-size) * 3);
+  /* 中央の帯の高さ */
+  --band: 5.5rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+/* 縦長・正方形に近い画面: 上から相手、時間、自分 */
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--clock-w) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas:
+    'opp opp opp'
+    'toggle clock reset'
+    'self self self';
+  align-items: center;
+  column-gap: 4px;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 17rem;
+  /* 左右と上下を同じ余白にして、時刻を画面中央に合わせる */
+  padding: max(var(--safe-top), var(--safe-bottom)) max(var(--safe-left), var(--safe-right));
+}
+
+.player {
+  container-type: size;
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  margin: 4px 8px;
+  border-radius: 16px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.player--opponent {
+  grid-area: opp;
+  background: #3a2430;
+  transform: rotate(180deg);
+}
+
+.player--self {
+  grid-area: self;
+  background: #1d3044;
+}
+
+.zone {
+  grid-row: 1;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* .life が 2 列を占めるので、自動配置に任せず列を指定する */
+.zone--minus {
+  grid-column: 1;
+}
+
+.zone--plus {
+  grid-column: 2;
+}
+
+.zone:active {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.zone:focus-visible {
+  outline-offset: -6px;
+}
+
+/* 数字の上を押しても、下にある左右の領域が反応する */
+.life {
+  grid-area: 1 / 1 / 2 / -1;
+  pointer-events: none;
+  align-self: center;
+  justify-self: center;
+  font-size: min(48cqh, 36cqw);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.life[data-digits='4'],
+.life[data-digits='5'],
+.life[data-digits='6'] {
+  font-size: min(48cqh, 24cqw);
+}
+
+button {
+  min-width: 48px;
+  min-height: 48px;
+  border: 2px solid #aab4c8;
+  border-radius: 12px;
+  background: #252c3a;
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+button:active {
+  background: #46526b;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button:focus-visible {
+  outline: 3px solid #ffd43b;
+  outline-offset: 2px;
+}
+
+.button {
+  padding: 0 8px;
+  font-size: 0.875rem;
+  word-break: keep-all;
+}
+
+.button--primary {
+  background: #ffd43b;
+  border-color: #ffd43b;
+  color: #11151c;
+}
+
+.button--primary:active {
+  background: #fab005;
+}
+
+.toggle,
+.reset {
+  min-height: 64px;
+}
+
+.toggle {
+  grid-area: toggle;
+  justify-self: end;
+  min-width: 5.5rem;
+}
+
+.reset {
+  grid-area: reset;
+  justify-self: start;
+}
+
+.clock {
+  justify-self: center;
+  font-size: var(--clock-size);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--band);
+  white-space: nowrap;
+}
+
+/* 時の表示が増えても列幅を変えない */
+.clock--long {
+  font-size: calc(var(--clock-size) * 0.68);
+}
+
+.clock--main {
+  grid-area: clock;
+}
+
+.clock--mirror {
+  display: none;
+}
+
+.help {
+  grid-area: self;
+  align-self: start;
+  justify-self: end;
+  z-index: 1;
+  margin: 8px 12px;
+  border-radius: 50%;
+}
+
+.notice {
+  grid-area: self;
+  align-self: start;
+  justify-self: center;
+  z-index: 1;
+  max-width: calc(100% - 9rem);
+  margin: 8px 0;
+  color: #ffe8a3;
+  font-size: 0.75rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dialog {
+  width: min(22rem, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  border: 1px solid #aab4c8;
+  border-radius: 16px;
+  padding: 16px;
+  background: #1b212d;
+  color: inherit;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.7);
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.dialog h3 {
+  font-size: 1rem;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  margin-bottom: 4px;
+  padding: 0;
+}
+
+.choice {
+  min-height: 56px;
+  font-size: 1.5rem;
+}
+
+.choice[aria-pressed='true'] {
+  border-color: #ffd43b;
+  background: #ffd43b;
+  color: #11151c;
+}
+
+.hint {
+  color: #c5cede;
+  font-size: 0.875rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* 横長で高さが限られる画面: 左から相手、時間、自分 */
+@media (orientation: landscape) and (max-height: 599px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr) var(--clock-w) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas:
+      'opp reset self'
+      'opp clock self'
+      'opp toggle self';
+    row-gap: 8px;
+  }
+
+  .toggle,
+  .reset {
+    justify-self: center;
+  }
+
+  .toggle {
+    align-self: start;
+  }
+
+  .reset {
+    align-self: end;
+  }
+}
+
+/* 閉じた折りたたみ端末の外画面や、幅の狭い分割画面 */
+@media (max-width: 319px) {
+  :root {
+    --clock-size: 1.875rem;
+  }
+
+  .toggle {
+    min-width: 48px;
+  }
+}
+
+/*
+ * ヒンジで分かれる画面。各面の座標は env(viewport-segment-*) を使う。
+ * トラックを座標に一致させるため、安全領域は .board ではなく各要素で確保する。
+ */
+@media (horizontal-viewport-segments: 2) {
+  .board {
+    grid-template-columns:
+      calc(env(viewport-segment-right 0 0) - var(--clock-w))
+      var(--clock-w)
+      calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0))
+      var(--clock-w)
+      minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas:
+      'opp mirror . reset self'
+      'opp mirror . clock self'
+      'opp mirror . toggle self';
+    column-gap: 0;
+    row-gap: 8px;
+    padding: 0;
+  }
+
+  .clock--mirror {
+    display: block;
+    grid-area: mirror;
+    transform: rotate(180deg);
+  }
+
+  .player {
+    margin-top: max(4px, var(--safe-top));
+    margin-bottom: max(4px, var(--safe-bottom));
+  }
+
+  .player--opponent {
+    margin-left: max(8px, var(--safe-left));
+  }
+
+  .player--self {
+    margin-right: max(8px, var(--safe-right));
+  }
+
+  .toggle,
+  .reset {
+    justify-self: center;
+  }
+
+  .toggle {
+    align-self: start;
+  }
+
+  .reset {
+    align-self: end;
+  }
+}
+
+@media (vertical-viewport-segments: 2) {
+  .board {
+    grid-template-columns: minmax(0, 1fr) var(--clock-w) minmax(0, 1fr);
+    grid-template-rows:
+      calc(env(viewport-segment-bottom 0 0) - var(--band))
+      var(--band)
+      calc(env(viewport-segment-top 0 1) - env(viewport-segment-bottom 0 0))
+      var(--band)
+      minmax(0, 1fr);
+    grid-template-areas:
+      'opp opp opp'
+      '. mirror .'
+      '. . .'
+      'toggle clock reset'
+      'self self self';
+    row-gap: 0;
+    padding: 0;
+  }
+
+  .clock--mirror {
+    display: block;
+    grid-area: mirror;
+    transform: rotate(180deg);
+  }
+
+  .player--opponent {
+    margin-top: max(4px, var(--safe-top));
+  }
+
+  .player--self {
+    margin-bottom: max(4px, var(--safe-bottom));
+  }
+
+  .player {
+    margin-left: max(8px, var(--safe-left));
+    margin-right: max(8px, var(--safe-right));
+  }
+}
