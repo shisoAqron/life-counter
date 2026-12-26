@@ -8,13 +8,13 @@ interface Props {
   onCancel: () => void
 }
 
-export function NewMatchDialog({ state, onConfirm, onCancel }: Props) {
+export function LifeResetDialog({ state, onConfirm, onCancel }: Props) {
   const [startLife, setStartLife] = useState(state.startLife)
 
   return (
-    <Dialog title="新しい対戦" onClose={onCancel}>
+    <Dialog title="ライフリセット" onClose={onCancel}>
       <p>
-        現在のライフ（相手 {state.lives[OPPONENT]}／自分 {state.lives[SELF]}）と経過時間を消去します。
+        現在のライフ（相手 {state.lives[OPPONENT]}／自分 {state.lives[SELF]}）を消去します。経過時間は変わりません。
       </p>
       <fieldset className="choices">
         <legend>両者の開始ライフ</legend>
@@ -30,13 +30,12 @@ export function NewMatchDialog({ state, onConfirm, onCancel }: Props) {
           </button>
         ))}
       </fieldset>
-      <p className="hint">両者 {startLife}、00:00（停止中）で始めます。</p>
       <div className="actions">
         <button type="button" className="button" autoFocus onClick={onCancel}>
           キャンセル
         </button>
         <button type="button" className="button button--primary" onClick={() => onConfirm(startLife)}>
-          開始する
+          リセットする
         </button>
       </div>
     </Dialog>

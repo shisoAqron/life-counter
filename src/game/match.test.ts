@@ -38,19 +38,30 @@ describe('ライフ', () => {
     expect(state.startedAt).toBe(0)
   })
 
-  it('リセットで両者と時間を初期化して停止する', () => {
+  it('ライフリセットは両者のライフだけを初期化し、計時を続ける', () => {
     const state = run(createMatch(), [
       { type: 'start', now: 0 },
       { type: 'adjust', player: SELF, delta: -1 },
-      { type: 'reset', startLife: 0 },
+      { type: 'resetLives', startLife: 0 },
     ])
-    expect(state).toEqual(createMatch(0))
+    expect(state).toEqual({ ...createMatch(0), startedAt: 0 })
+  })
+
+  it('時間リセットは時間だけを初期化して停止する', () => {
+    const state = run(createMatch(), [
+      { type: 'adjust', player: SELF, delta: -1 },
+      { type: 'start', now: 0 },
+      { type: 'pause', now: 5_000 },
+      { type: 'start', now: 6_000 },
+      { type: 'resetTime' },
+    ])
+    expect(state).toEqual({ ...createMatch(), lives: [20, 19] })
   })
 
   it('0 と 20 以外の開始値ではリセットしない', () => {
     const state = createMatch()
     for (const startLife of [-1, 1.5, 40, Number.NaN]) {
-      expect(matchReducer(state, { type: 'reset', startLife })).toBe(state)
+      expect(matchReducer(state, { type: 'resetLives', startLife })).toBe(state)
     }
   })
 })

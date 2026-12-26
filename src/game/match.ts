@@ -21,7 +21,8 @@ export type MatchAction =
   | { type: 'adjust'; player: Player; delta: 1 | -1 }
   | { type: 'start'; now: number }
   | { type: 'pause'; now: number }
-  | { type: 'reset'; startLife: number }
+  | { type: 'resetLives'; startLife: number }
+  | { type: 'resetTime' }
 
 export function createMatch(startLife: number = DEFAULT_START_LIFE): MatchState {
   return {
@@ -58,7 +59,11 @@ export function matchReducer(state: MatchState, action: MatchAction): MatchState
       return state.startedAt === null
         ? state
         : { ...state, accumulatedMs: elapsedMs(state, action.now), startedAt: null }
-    case 'reset':
-      return isValidStartLife(action.startLife) ? createMatch(action.startLife) : state
+    case 'resetLives':
+      return isValidStartLife(action.startLife)
+        ? { ...state, lives: [action.startLife, action.startLife], startLife: action.startLife }
+        : state
+    case 'resetTime':
+      return { ...state, accumulatedMs: 0, startedAt: null }
   }
 }

@@ -1,14 +1,15 @@
 import { useCallback, useState } from 'react'
 import { Clock } from './components/Clock'
 import { HelpDialog } from './components/HelpDialog'
-import { NewMatchDialog } from './components/NewMatchDialog'
+import { LifeResetDialog } from './components/LifeResetDialog'
 import { PlayerPanel } from './components/PlayerPanel'
+import { TimeResetDialog } from './components/TimeResetDialog'
 import { OPPONENT, SELF, type Player } from './game/match'
 import { useMatch } from './useMatch'
 
 export function App() {
   const { state, dispatch, saveFailed } = useMatch()
-  const [dialog, setDialog] = useState<'new' | 'help' | null>(null)
+  const [dialog, setDialog] = useState<'lives' | 'time' | 'help' | null>(null)
   const close = () => setDialog(null)
 
   const adjust = useCallback(
@@ -44,11 +45,18 @@ export function App() {
         {toggleLabel}
       </button>
       <Clock accumulatedMs={state.accumulatedMs} startedAt={state.startedAt} />
-      <button type="button" className="button reset" onClick={() => setDialog('new')}>
-        新しい
-        <wbr />
-        対戦
-      </button>
+      <div className="resets">
+        <button type="button" className="button reset" onClick={() => setDialog('lives')}>
+          ライフ
+          <wbr />
+          リセット
+        </button>
+        <button type="button" className="button reset" onClick={() => setDialog('time')}>
+          時間
+          <wbr />
+          リセット
+        </button>
+      </div>
       <PlayerPanel
         player={SELF}
         name="自分"
@@ -65,12 +73,22 @@ export function App() {
         </p>
       )}
 
-      {dialog === 'new' && (
-        <NewMatchDialog
+      {dialog === 'lives' && (
+        <LifeResetDialog
           state={state}
           onCancel={close}
           onConfirm={(startLife) => {
-            dispatch({ type: 'reset', startLife })
+            dispatch({ type: 'resetLives', startLife })
+            close()
+          }}
+        />
+      )}
+      {dialog === 'time' && (
+        <TimeResetDialog
+          state={state}
+          onCancel={close}
+          onConfirm={() => {
+            dispatch({ type: 'resetTime' })
             close()
           }}
         />
