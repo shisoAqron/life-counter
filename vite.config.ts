@@ -66,7 +66,7 @@ export default defineConfig({
       includeManifestIcons: false,
       manifest: {
         name: 'ライフカウンター',
-        short_name: 'ライフ',
+        short_name: 'ライフカウンター',
         lang: 'ja',
         // id はオリジン基準で解決されるため、同じドメインの別アプリと区別できるよう公開パスを指定する
         id: base,
