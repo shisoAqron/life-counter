@@ -31,6 +31,8 @@ jobs:
         env:
           # プロジェクトサイトは /リポジトリ名/、ユーザーサイトと独自ドメインは /
           PAGES_BASE: ${{ steps.pages.outputs.base_path }}/
+          # リンクカードに埋め込む公開 URL
+          SITE_URL: ${{ steps.pages.outputs.base_url }}/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
