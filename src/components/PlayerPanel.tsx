@@ -11,7 +11,10 @@ interface Props {
 export function PlayerPanel({ player, name, side, life, onAdjust }: Props) {
   return (
     <section className={`player player--${side}`} aria-label={name}>
-      {/* 左半分が −1、右半分が +1。相手側は面ごと回転するので、本人から見た左右になる */}
+      {/*
+       * 上下に並ぶ配置は本人から見て左が −1、右が +1。
+       * 左右に並ぶ配置は上が +1、下が −1（styles.css で切り替える）
+       */}
       <button
         type="button"
         className="zone zone--minus"

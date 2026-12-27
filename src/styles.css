@@ -325,6 +325,33 @@ button:focus-visible {
   }
 }
 
+/*
+ * 左右に並ぶ配置は、2 人の数字を同じ向きにして、上半分を +1、下半分を −1 にする
+ */
+@media (orientation: landscape) and (max-height: 599px), (horizontal-viewport-segments: 2) {
+  .player {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .player--opponent,
+  .clock--mirror {
+    transform: none;
+  }
+
+  .zone--plus {
+    grid-area: 1 / 1;
+  }
+
+  .zone--minus {
+    grid-area: 2 / 1;
+  }
+
+  .life {
+    grid-area: 1 / 1 / -1 / -1;
+  }
+}
+
 /* 閉じた折りたたみ端末の外画面や、幅の狭い分割画面 */
 @media (max-width: 319px) {
   :root {
@@ -361,7 +388,6 @@ button:focus-visible {
   .clock--mirror {
     display: block;
     grid-area: mirror;
-    transform: rotate(180deg);
   }
 
   .player {
@@ -416,8 +442,26 @@ button:focus-visible {
     transform: rotate(180deg);
   }
 
+  .player {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
   .player--opponent {
+    transform: rotate(180deg);
     margin-top: max(4px, var(--safe-top));
+  }
+
+  .zone--minus {
+    grid-area: 1 / 1;
+  }
+
+  .zone--plus {
+    grid-area: 1 / 2;
+  }
+
+  .life {
+    grid-area: 1 / 1 / 2 / -1;
   }
 
   .player--self {
